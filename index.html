@@ -1,0 +1,849 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多功能轉換工具</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        neutral: '#1F2937',
+                        'neutral-light': '#F3F4F6',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .tab-active {
+                @apply border-primary text-primary font-medium;
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+            .loader {
+                border-top-color: #3B82F6;
+                animation: spinner 0.6s linear infinite;
+            }
+            @keyframes spinner {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            .swap-btn {
+                @apply w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-all duration-300 transform hover:rotate-180 active:scale-90;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-neutral min-h-screen">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-calculator text-primary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-neutral">多功能轉換工具</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#date-calculator" class="hover:text-primary transition-colors">日期轉換</a>
+                <a href="#weight-converter" class="hover:text-primary transition-colors">重量轉換</a>
+                <a href="#currency-converter" class="hover:text-primary transition-colors">貨幣兌換</a>
+                <a href="#measure-converter" class="hover:text-primary transition-colors">量度轉換</a>
+            </div>
+            <button class="md:hidden text-neutral text-xl" id="menuToggle">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t animate-fadeIn">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#date-calculator" class="py-2 hover:text-primary transition-colors">日期計算</a>
+                <a href="#weight-converter" class="py-2 hover:text-primary transition-colors">重量轉換</a>
+                <a href="#currency-converter" class="py-2 hover:text-primary transition-colors">貨幣兌換</a>
+                <a href="#measure-converter" class="py-2 hover:text-primary transition-colors">量度轉換</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- 介绍部分 -->
+        <section class="text-center mb-12 max-w-3xl mx-auto">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4 text-neutral">方便的單位轉換與計算工具</h2>
+            <p class="text-gray-600 text-lg">一站式解決您的日期計算、重量轉換、貨幣兌換和量度單位轉換的需求</p>
+        </section>
+
+        <!-- 转换工具标签页 -->
+        <section class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <!-- 标签页导航 -->
+            <div class="flex flex-wrap border-b">
+                <button class="tab-btn tab-active py-4 px-6 border-b-2 transition-all duration-200" data-tab="date-calculator">
+                    <i class="fa fa-calendar mr-2"></i>日期計算
+                </button>
+                <button class="tab-btn py-4 px-6 border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-all duration-200" data-tab="weight-converter">
+                    <i class="fa fa-balance-scale mr-2"></i>重量轉換
+                </button>
+                <button class="tab-btn py-4 px-6 border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-all duration-200" data-tab="currency-converter">
+                    <i class="fa fa-money mr-2"></i>貨幣兌換
+                </button>
+                <button class="tab-btn py-4 px-6 border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-all duration-200" data-tab="measure-converter">
+                    <i class="fa fa-arrows-alt mr-2"></i>量度轉換
+                </button>
+            </div>
+
+            <!-- 日期计算工具 -->
+            <div id="date-calculator" class="tab-content p-6 md:p-8 animate-fadeIn">
+                <h3 class="text-xl font-bold mb-6 text-neutral">日期計算</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">開始日期</label>
+                            <input type="date" id="start-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                        </div>
+                        <div>
+                            <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">結束日期</label>
+                            <input type="date" id="end-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                        </div>
+                        <button id="calculate-date" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                            <i class="fa fa-calculator mr-2"></i>計算差值
+                        </button>
+                    </div>
+                    <div class="bg-neutral-light rounded-lg p-6 flex flex-col justify-center">
+                        <h4 class="text-lg font-medium mb-4 text-center">計算結果</h4>
+                        <div id="date-result" class="text-center py-4 border border-gray-200 rounded-lg bg-white">
+                            <p class="text-gray-500">請選擇日期並點擊計算按鍵</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-gray-500">年</p>
+                                <p id="years-diff" class="text-xl font-bold">0</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-gray-500">月</p>
+                                <p id="months-diff" class="text-xl font-bold">0</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-gray-500">日</p>
+                                <p id="days-diff" class="text-xl font-bold">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 重量换算工具 -->
+            <div id="weight-converter" class="tab-content hidden p-6 md:p-8 animate-fadeIn">
+                <h3 class="text-xl font-bold mb-6 text-neutral">重量單位換算</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="weight-value" class="block text-sm font-medium text-gray-700 mb-1">重量數值</label>
+                            <input type="number" id="weight-value" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="输入重量数值">
+                        </div>
+                        <div>
+                            <label for="from-weight" class="block text-sm font-medium text-gray-700 mb-1">从</label>
+                            <select id="from-weight" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                <option value="kg">千克 (kg)</option>
+                                <option value="g">克 (g)</option>
+                                <option value="lb">磅 (lb)</option>
+                                <option value="oz">盎司 (oz)</option>
+                                <option value="t">吨 (t)</option>
+                                <option value="mg">毫克 (mg)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="to-weight" class="block text-sm font-medium text-gray-700 mb-1">到</label>
+                            <select id="to-weight" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                <option value="g">克 (g)</option>
+                                <option value="kg">千克 (kg)</option>
+                                <option value="lb">磅 (lb)</option>
+                                <option value="oz">盎司 (oz)</option>
+                                <option value="t">吨 (t)</option>
+                                <option value="mg">毫克 (mg)</option>
+                            </select>
+                        </div>
+                        <button id="convert-weight" class="w-full bg-secondary hover:bg-secondary/90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                            <i class="fa fa-exchange mr-2"></i>轉換
+                        </button>
+                    </div>
+                    <div class="bg-neutral-light rounded-lg p-6 flex flex-col justify-center">
+                        <h4 class="text-lg font-medium mb-4 text-center">換算結果</h4>
+                        <div id="weight-result" class="text-center py-8 border border-gray-200 rounded-lg bg-white">
+                            <p class="text-gray-500">請輸入數值並點擊轉換按鍵</p>
+                        </div>
+                        <div class="mt-6 grid grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-lg text-center">
+                                <p class="text-sm text-gray-500">常用換算</p>
+                                <p class="font-medium">1千克 = 2.205磅</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg text-center">
+                                <p class="text-sm text-gray-500">常用換算</p>
+                                <p class="font-medium">1磅 = 453.592克</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 货币换算工具 -->
+            <div id="currency-converter" class="tab-content hidden p-6 md:p-8 animate-fadeIn">
+                <h3 class="text-xl font-bold mb-6 text-neutral">貨幣兌換</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="currency-value" class="block text-sm font-medium text-gray-700 mb-1">金額</label>
+                            <input type="number" id="currency-value" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="输入金额" step="0.01" min="0">
+                        </div>
+                        
+                        <!-- 货币选择与互换按钮 -->
+                        <div class="flex items-center gap-4">
+                            <div class="flex-1">
+                                <label for="from-currency" class="block text-sm font-medium text-gray-700 mb-1">從</label>
+                                <select id="from-currency" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                    <option value="CNY">人民幣 (CNY)</option>
+                                    <option value="USD">美元 (USD)</option>
+                                    <option value="EUR">歐元 (EUR)</option>
+                                    <option value="GBP">英鎊 (GBP)</option>
+                                    <option value="JPY">日元 (JPY)</option>
+                                    <option value="HKD">港元 (HKD)</option>
+                                </select>
+                            </div>
+                            
+                            <!-- 快速互换按钮 -->
+                            <button id="swap-currency" class="swap-btn" title="互换货币">
+                                <i class="fa fa-exchange text-gray-600"></i>
+                            </button>
+                            
+                            <div class="flex-1">
+                                <label for="to-currency" class="block text-sm font-medium text-gray-700 mb-1">到</label>
+                                <select id="to-currency" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                    <option value="USD">美元 (USD)</option>
+                                    <option value="CNY">人民幣 (CNY)</option>
+                                    <option value="EUR">歐元 (EUR)</option>
+                                    <option value="GBP">英鎊 (GBP)</option>
+                                    <option value="JPY">日元 (JPY)</option>
+                                    <option value="HKD">港元 (HKD)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button id="convert-currency" class="w-full bg-accent hover:bg-accent/90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                            <i class="fa fa-money mr-2"></i>兌換
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2">* 匯率只供參考使用</p>
+                    </div>
+                    <div class="bg-neutral-light rounded-lg p-6 flex flex-col justify-center">
+                        <h4 class="text-lg font-medium mb-4 text-center">兌換結果</h4>
+                        <div id="currency-result" class="text-center py-8 border border-gray-200 rounded-lg bg-white">
+                            <div class="flex justify-center items-center h-16">
+                                <div class="w-8 h-8 rounded-full loader border-4 border-gray-200"></div>
+                                <p class="ml-3 text-gray-500">更新實時匯率中...</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-sm text-gray-600 mb-2">當前匯率</p>
+                            <div id="exchange-rate" class="bg-white p-3 rounded-lg text-center">
+                                <div class="flex justify-center items-center h-8">
+                                    <div class="w-6 h-6 rounded-full loader border-4 border-gray-200"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs text-gray-500 text-center">
+                            <p>匯率更新時間: <span id="rate-update-time">-</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 量度换算工具 -->
+            <div id="measure-converter" class="tab-content hidden p-6 md:p-8 animate-fadeIn">
+                <h3 class="text-xl font-bold mb-6 text-neutral">量度單位換算</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="measure-type" class="block text-sm font-medium text-gray-700 mb-1">量度類型</label>
+                            <select id="measure-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                <option value="length">長度</option>
+                                <option value="area">面積</option>
+                                <option value="volume">體積</option>
+                                <option value="temperature">溫度</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="measure-value" class="block text-sm font-medium text-gray-700 mb-1">數值</label>
+                            <input type="number" id="measure-value" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="输入数值">
+                        </div>
+                        <div>
+                            <label for="from-measure" class="block text-sm font-medium text-gray-700 mb-1">從</label>
+                            <select id="from-measure" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                <!-- 选项将通过JavaScript根据量度类型动态生成 -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="to-measure" class="block text-sm font-medium text-gray-700 mb-1">到</label>
+                            <select id="to-measure" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                                <!-- 选项将通过JavaScript根据量度类型动态生成 -->
+                            </select>
+                        </div>
+                        <button id="convert-measure" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                            <i class="fa fa-arrows-alt mr-2"></i>轉換
+                        </button>
+                    </div>
+                    <div class="bg-neutral-light rounded-lg p-6 flex flex-col justify-center">
+                        <h4 class="text-lg font-medium mb-4 text-center">換算結果</h4>
+                        <div id="measure-result" class="text-center py-8 border border-gray-200 rounded-lg bg-white">
+                            <p class="text-gray-500">請輸入數值並點擊轉換按鍵</p>
+                        </div>
+                        <div id="measure-facts" class="mt-6 bg-white p-4 rounded-lg">
+                            <p class="text-sm text-gray-500 mb-2">常用換算</p>
+                            <p class="font-medium">1米 = 3.281英尺</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能特点 -->
+        <section class="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa fa-calendar text-primary text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">日期計算</h3>
+                <p class="text-gray-600">精確計算兩個日期之間的差值，包括年、月、日，輕鬆規劃時間。</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa fa-balance-scale text-secondary text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">重量換算</h3>
+                <p class="text-gray-600">支持多種重量單位換算，包括千克、克、磅、盎司等常用單位。</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa fa-money text-accent text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">貨幣兌換</h3>
+                <p class="text-gray-600">實時貨幣兌換功能，支持多種主要貨幣之間的快速兌換。</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa fa-arrows-alt text-orange-500 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold mb-2">量度換算</h3>
+                <p class="text-gray-600">全面的長度、面積和溫度單位的換算，滿足各種測量的需求。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-neutral text-white mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-calculator text-primary text-xl"></i>
+                        <span class="font-bold text-lg">多功能轉換工具</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">方便高效的單位轉換解決方案</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-envelope text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400 text-sm">
+                © 2025 多功能轉換工具(網頁) | 設計與開發:John-Woo
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动菜单切换
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 标签页切换功能
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 移除所有标签页的活动状态
+                tabButtons.forEach(btn => btn.classList.remove('tab-active'));
+                tabContents.forEach(content => content.classList.add('hidden'));
+
+                // 添加当前标签页的活动状态
+                button.classList.add('tab-active');
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.remove('hidden');
+                
+                // 如果切换到货币兑换标签，加载实时汇率
+                if (tabId === 'currency-converter') {
+                    fetchExchangeRates();
+                }
+            });
+        });
+
+        // 日期计算功能
+        document.getElementById('calculate-date').addEventListener('click', function() {
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            
+            if (!startDateInput.value || !endDateInput.value) {
+                alert('請選擇開始日期和結束日期');
+                return;
+            }
+            
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+            
+            if (startDate > endDate) {
+                alert('開始日期不能大於結束日期');
+                return;
+            }
+            
+            // 计算日期差值
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            // 计算年和月的差值（近似值）
+            let years = endDate.getFullYear() - startDate.getFullYear();
+            let months = endDate.getMonth() - startDate.getMonth();
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // 显示结果
+            document.getElementById('date-result').innerHTML = 
+                `<p class="text-xl font-bold">${startDate.toLocaleDateString()} 至 ${endDate.toLocaleDateString()}</p>
+                 <p class="text-gray-600 mt-2">相差 ${diffDays} 天</p>`;
+            
+            document.getElementById('years-diff').textContent = years;
+            document.getElementById('months-diff').textContent = months;
+            document.getElementById('days-diff').textContent = diffDays;
+        });
+
+        // 重量换算功能
+        const weightConversions = {
+            kg: { g: 1000, kg: 1, lb: 2.20462, oz: 35.274, t: 0.001, mg: 1000000 },
+            g: { g: 1, kg: 0.001, lb: 0.00220462, oz: 0.035274, t: 0.000001, mg: 1000 },
+            lb: { g: 453.592, kg: 0.453592, lb: 1, oz: 16, t: 0.000453592, mg: 453592 },
+            oz: { g: 28.3495, kg: 0.0283495, lb: 0.0625, oz: 1, t: 0.0000283495, mg: 28349.5 },
+            t: { g: 1000000, kg: 1000, lb: 2204.62, oz: 35274, t: 1, mg: 1000000000 },
+            mg: { g: 0.001, kg: 0.000001, lb: 0.00000220462, oz: 0.000035274, t: 0.000000001, mg: 1 }
+        };
+
+        document.getElementById('convert-weight').addEventListener('click', function() {
+            const value = parseFloat(document.getElementById('weight-value').value);
+            const fromUnit = document.getElementById('from-weight').value;
+            const toUnit = document.getElementById('to-weight').value;
+            
+            if (isNaN(value)) {
+                alert('請輸入有效的數值');
+                return;
+            }
+            
+            const result = value * weightConversions[fromUnit][toUnit];
+            const fromUnitText = document.getElementById('from-weight').options[document.getElementById('from-weight').selectedIndex].text;
+            const toUnitText = document.getElementById('to-weight').options[document.getElementById('to-weight').selectedIndex].text;
+            
+            document.getElementById('weight-result').innerHTML = 
+                `<p class="text-2xl font-bold">${value.toFixed(6)} ${fromUnitText}</p>
+                 <p class="text-gray-500 my-2">= ${result.toFixed(6)} ${toUnitText}</p>`;
+        });
+
+        // 货币换算功能 - 使用实时汇率
+        let exchangeRates = {};
+        let lastUpdated = null;
+        
+        // 获取实时汇率
+        async function fetchExchangeRates() {
+            // 显示加载状态
+            showLoadingState();
+            
+            try {
+                // 使用 exchangerate-api 的免费API
+                // 注意：实际使用时，建议您注册并使用自己的API密钥
+                const apiKey = '812b163265c7b8c17c886f5d'; // 这里需要替换为您自己的API密钥
+                const baseCurrency = 'HKD';
+                
+                // 使用代理解决跨域问题
+                const response = await fetch(`https://v6.exchangerate-api.com/v6/${apiKey}/latest/${baseCurrency}`);
+                
+                if (!response.ok) {
+                    throw new Error('獲取匯率失敗');
+                }
+                
+                const data = await response.json();
+                
+                if (data.result === 'success') {
+                    exchangeRates = data.conversion_rates;
+                    lastUpdated = new Date();
+                    updateExchangeRateDisplay();
+                    
+                    // 如果有输入值，自动计算
+                    const value = parseFloat(document.getElementById('currency-value').value);
+                    if (!isNaN(value) && value > 0) {
+                        document.getElementById('convert-currency').click();
+                    } else {
+                        // 隐藏加载状态，显示提示信息
+                        document.getElementById('currency-result').innerHTML = 
+                            '<p class="text-gray-500">請輸入金額並點擊兌換按鍵</p>';
+                    }
+                } else {
+                    throw new Error(data['error-type'] || '获取汇率失败');
+                }
+            } catch (error) {
+                console.error('匯率獲取失敗:', error);
+                
+                // 显示错误信息并回退到默认汇率
+                document.getElementById('exchange-rate').innerHTML = 
+                    `<p class="text-red-500">獲取實時匯率失敗，轉為使用參考匯率</p>`;
+                
+                // 使用默认汇率
+                exchangeRates = {
+                    CNY: 7.246, USD: 1, EUR: 0.928, GBP: 0.79, JPY: 136.19, HKD: 7.775
+                };
+                lastUpdated = new Date();
+                updateExchangeRateDisplay();
+            }
+        }
+
+        // 显示加载状态
+        function showLoadingState() {
+            document.getElementById('exchange-rate').innerHTML = 
+                '<div class="flex justify-center items-center h-8"><div class="w-6 h-6 rounded-full loader border-4 border-gray-200"></div></div>';
+                
+            document.getElementById('currency-result').innerHTML = 
+                '<div class="flex justify-center items-center h-16"><div class="w-8 h-8 rounded-full loader border-4 border-gray-200"></div><p class="ml-3 text-gray-500">加載實時匯率中...</p></div>';
+                
+            document.getElementById('rate-update-time').textContent = '-';
+        }
+
+        // 更新汇率显示
+        function updateExchangeRateDisplay() {
+            const fromCurrency = document.getElementById('from-currency').value;
+            const toCurrency = document.getElementById('to-currency').value;
+            
+            if (!exchangeRates[fromCurrency] || !exchangeRates[toCurrency]) {
+                return;
+            }
+            
+            const rate = exchangeRates[toCurrency] / exchangeRates[fromCurrency];
+            const fromCurrencyText = document.getElementById('from-currency').options[document.getElementById('from-currency').selectedIndex].text;
+            const toCurrencyText = document.getElementById('to-currency').options[document.getElementById('to-currency').selectedIndex].text;
+            
+            document.getElementById('exchange-rate').innerHTML = 
+                `<p>1 ${fromCurrencyText} = ${rate.toFixed(6)} ${toCurrencyText}</p>`;
+                
+            // 更新时间
+            if (lastUpdated) {
+                document.getElementById('rate-update-time').textContent = 
+                    lastUpdated.toLocaleString();
+            }
+        }
+
+        // 货币转换
+        document.getElementById('convert-currency').addEventListener('click', function() {
+            const value = parseFloat(document.getElementById('currency-value').value);
+            const fromCurrency = document.getElementById('from-currency').value;
+            const toCurrency = document.getElementById('to-currency').value;
+            
+            if (isNaN(value) || value < 0) {
+                alert('請輸入有效的金額');
+                return;
+            }
+            
+            if (!exchangeRates[fromCurrency] || !exchangeRates[toCurrency]) {
+                alert('匯率數據未加載，請稍後再試');
+                return;
+            }
+            
+            const result = value * (exchangeRates[toCurrency] / exchangeRates[fromCurrency]);
+            const fromCurrencyText = document.getElementById('from-currency').options[document.getElementById('from-currency').selectedIndex].text;
+            const toCurrencyText = document.getElementById('to-currency').options[document.getElementById('to-currency').selectedIndex].text;
+            
+            document.getElementById('currency-result').innerHTML = 
+                `<p class="text-2xl font-bold">${value.toFixed(2)} ${fromCurrencyText}</p>
+                 <p class="text-gray-500 my-2">= ${result.toFixed(2)} ${toCurrencyText}</p>`;
+        });
+
+        // 货币快速互换功能
+        document.getElementById('swap-currency').addEventListener('click', function() {
+            const fromCurrency = document.getElementById('from-currency');
+            const toCurrency = document.getElementById('to-currency');
+            
+            // 保存当前值
+            const temp = fromCurrency.value;
+            
+            // 交换值
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = temp;
+            
+            // 更新汇率显示
+            updateExchangeRateDisplay();
+            
+            // 如果有输入值，自动重新计算
+            const value = parseFloat(document.getElementById('currency-value').value);
+            if (!isNaN(value) && value > 0) {
+                document.getElementById('convert-currency').click();
+            }
+        });
+
+        // 监听货币选择变化，更新汇率显示
+        document.getElementById('from-currency').addEventListener('change', updateExchangeRateDisplay);
+        document.getElementById('to-currency').addEventListener('change', updateExchangeRateDisplay);
+
+        // 量度换算功能
+        const measureTypes = {
+            length: {
+                units: [
+                    { id: 'm', name: '米 (m)' },
+                    { id: 'km', name: '千米 (km)' },
+                    { id: 'cm', name: '厘米 (cm)' },
+                    { id: 'mm', name: '毫米 (mm)' },
+                    { id: 'in', name: '英寸 (in)' },
+                    { id: 'ft', name: '英尺 (ft)' },
+                    { id: 'yd', name: '碼 (yd)' },
+                    { id: 'mi', name: '英里 (mi)' }
+                ],
+                conversions: {
+                    m: { km: 0.001, cm: 100, mm: 1000, in: 39.3701, ft: 3.28084, yd: 1.09361, mi: 0.000621371, m: 1 },
+                    km: { m: 1000, cm: 100000, mm: 1000000, in: 39370.1, ft: 3280.84, yd: 1093.61, mi: 0.621371, km: 1 },
+                    cm: { m: 0.01, km: 0.00001, mm: 10, in: 0.393701, ft: 0.0328084, yd: 0.0109361, mi: 0.00000621371, cm: 1 },
+                    mm: { m: 0.001, km: 0.000001, cm: 0.1, in: 0.0393701, ft: 0.00328084, yd: 0.00109361, mi: 0.000000621371, mm: 1 },
+                    in: { m: 0.0254, km: 0.0000254, cm: 2.54, mm: 25.4, ft: 0.0833333, yd: 0.0277778, mi: 0.0000157828, in: 1 },
+                    ft: { m: 0.3048, km: 0.0003048, cm: 30.48, mm: 304.8, in: 12, yd: 0.333333, mi: 0.000189394, ft: 1 },
+                    yd: { m: 0.9144, km: 0.0009144, cm: 91.44, mm: 914.4, in: 36, ft: 3, mi: 0.000568182, yd: 1 },
+                    mi: { m: 1609.34, km: 1.60934, cm: 160934, mm: 1609340, in: 63360, ft: 5280, yd: 1760, mi: 1 }
+                },
+                facts: "1米 = 3.281英尺"
+            },
+            area: {
+                units: [
+                    { id: 'm2', name: '平方米 (m²)' },
+                    { id: 'km2', name: '平方千米 (km²)' },
+                    { id: 'cm2', name: '平方厘米 (cm²)' },
+                    { id: 'mm2', name: '平方毫米 (mm²)' },
+                    { id: 'in2', name: '平方英寸 (in²)' },
+                    { id: 'ft2', name: '平方英尺 (ft²)' },
+                    { id: 'yd2', name: '平方碼 (yd²)' },
+                    { id: 'acre', name: '英亩 (acre)' }
+                ],
+                conversions: {
+                    m2: { km2: 0.000001, cm2: 10000, mm2: 1000000, in2: 1550, ft2: 10.7639, yd2: 1.19599, acre: 0.000247105, m2: 1 },
+                    km2: { m2: 1000000, cm2: 10000000000, mm2: 1e12, in2: 1550000000, ft2: 10763900, yd2: 1195990, acre: 247.105, km2: 1 },
+                    cm2: { m2: 0.0001, km2: 1e-10, mm2: 100, in2: 0.155, ft2: 0.00107639, yd2: 0.000119599, acre: 2.47105e-8, cm2: 1 },
+                    mm2: { m2: 1e-6, km2: 1e-12, cm2: 0.01, in2: 0.00155, ft2: 1.07639e-5, yd2: 1.19599e-6, acre: 2.47105e-10, mm2: 1 },
+                    in2: { m2: 0.00064516, km2: 6.4516e-10, cm2: 6.4516, mm2: 645.16, ft2: 0.00694444, yd2: 0.000771605, acre: 1.59423e-7, in2: 1 },
+                    ft2: { m2: 0.092903, km2: 9.2903e-8, cm2: 929.03, mm2: 92903, in2: 144, yd2: 0.111111, acre: 2.29568e-5, ft2: 1 },
+                    yd2: { m2: 0.836127, km2: 8.36127e-7, cm2: 8361.27, mm2: 836127, in2: 1296, ft2: 9, acre: 0.000206612, yd2: 1 },
+                    acre: { m2: 4046.86, km2: 0.00404686, cm2: 40468600, mm2: 4046860000, in2: 6272640, ft2: 43560, yd2: 4840, acre: 1 }
+                },
+                facts: "1平方米 = 10.764平方英尺"
+            },
+            volume: {
+                units: [
+                    { id: 'm3', name: '立方米 (m³)' },
+                    { id: 'l', name: '升 (l)' },
+                    { id: 'ml', name: '毫升 (ml)' },
+                    { id: 'in3', name: '立方英寸 (in³)' },
+                    { id: 'ft3', name: '立方英尺 (ft³)' },
+                    { id: 'gal_us', name: '美制加侖 (gal)' },
+                    { id: 'gal_uk', name: '英制加侖 (gal)' },
+                    { id: 'fl_oz_us', name: '美制液盎司 (fl oz)' }
+                ],
+                conversions: {
+                    m3: { l: 1000, ml: 1000000, in3: 61023.7, ft3: 35.3147, gal_us: 264.172, gal_uk: 219.969, fl_oz_us: 33814, m3: 1 },
+                    l: { m3: 0.001, ml: 1000, in3: 61.0237, ft3: 0.0353147, gal_us: 0.264172, gal_uk: 0.219969, fl_oz_us: 33.814, l: 1 },
+                    ml: { m3: 1e-6, l: 0.001, in3: 0.0610237, ft3: 3.53147e-5, gal_us: 0.000264172, gal_uk: 0.000219969, fl_oz_us: 0.033814, ml: 1 },
+                    in3: { m3: 1.63871e-5, l: 0.0163871, ml: 16.3871, ft3: 0.000578704, gal_us: 0.004329, gal_uk: 0.00360465, fl_oz_us: 0.554113, in3: 1 },
+                    ft3: { m3: 0.0283168, l: 28.3168, ml: 28316.8, in3: 1728, gal_us: 7.48052, gal_uk: 6.22883, fl_oz_us: 957.506, ft3: 1 },
+                    gal_us: { m3: 0.00378541, l: 3.78541, ml: 3785.41, in3: 231, ft3: 0.133681, gal_uk: 0.832674, fl_oz_us: 128, gal_us: 1 },
+                    gal_uk: { m3: 0.00454609, l: 4.54609, ml: 4546.09, in3: 277.42, ft3: 0.160544, gal_us: 1.20095, fl_oz_us: 153.722, gal_uk: 1 },
+                    fl_oz_us: { m3: 2.95735e-5, l: 0.0295735, ml: 29.5735, in3: 1.80469, ft3: 0.00104438, gal_us: 0.0078125, gal_uk: 0.00650527, fl_oz_us: 1 }
+                },
+                facts: "1升 = 0.264美制加侖"
+            },
+            temperature: {
+                units: [
+                    { id: 'c', name: '攝氏度 (°C)' },
+                    { id: 'f', name: '華氏度 (°F)' },
+                    { id: 'k', name: '開爾文 (K)' }
+                ],
+                conversions: {
+                    c: { 
+                        f: (c) => c * 9/5 + 32,
+                        k: (c) => c + 273.15,
+                        c: (c) => c
+                    },
+                    f: { 
+                        c: (f) => (f - 32) * 5/9,
+                        k: (f) => (f - 32) * 5/9 + 273.15,
+                        f: (f) => f
+                    },
+                    k: { 
+                        c: (k) => k - 273.15,
+                        f: (k) => (k - 273.15) * 9/5 + 32,
+                        k: (k) => k
+                    }
+                },
+                facts: "水的冰點: 0°C = 32°F = 273.15K"
+            }
+        };
+
+        // 初始化量度单位下拉菜单
+        function populateMeasureUnits(measureType) {
+            const fromMeasure = document.getElementById('from-measure');
+            const toMeasure = document.getElementById('to-measure');
+            const units = measureTypes[measureType].units;
+            
+            // 清空现有选项
+            fromMeasure.innerHTML = '';
+            toMeasure.innerHTML = '';
+            
+            // 添加新选项
+            units.forEach(unit => {
+                const fromOption = document.createElement('option');
+                fromOption.value = unit.id;
+                fromOption.textContent = unit.name;
+                fromMeasure.appendChild(fromOption);
+                
+                const toOption = document.createElement('option');
+                toOption.value = unit.id;
+                toOption.textContent = unit.name;
+                toMeasure.appendChild(toOption);
+            });
+            
+            // 设置默认转换方向
+            if (units.length > 1) {
+                toMeasure.selectedIndex = 1;
+            }
+            
+            // 更新常用换算信息
+            document.getElementById('measure-facts').innerHTML = 
+                `<p class="text-sm text-gray-500 mb-2">常用换算</p>
+                 <p class="font-medium">${measureTypes[measureType].facts}</p>`;
+        }
+
+        // 初始加载长度单位
+        populateMeasureUnits('length');
+
+        // 监听量度类型变化
+        document.getElementById('measure-type').addEventListener('change', function() {
+            populateMeasureUnits(this.value);
+        });
+
+        // 量度转换
+        document.getElementById('convert-measure').addEventListener('click', function() {
+            const value = parseFloat(document.getElementById('measure-value').value);
+            const measureType = document.getElementById('measure-type').value;
+            const fromUnit = document.getElementById('from-measure').value;
+            const toUnit = document.getElementById('to-measure').value;
+            
+            if (isNaN(value)) {
+                alert('請輸入有效的數值');
+                return;
+            }
+            
+            let result;
+            const conversions = measureTypes[measureType].conversions;
+            
+            // 温度转换使用函数，其他使用乘法因子
+            if (measureType === 'temperature') {
+                result = conversions[fromUnit][toUnit](value);
+            } else {
+                result = value * conversions[fromUnit][toUnit];
+            }
+            
+            const fromUnitText = document.getElementById('from-measure').options[document.getElementById('from-measure').selectedIndex].text;
+            const toUnitText = document.getElementById('to-measure').options[document.getElementById('to-measure').selectedIndex].text;
+            
+            // 显示结果，根据类型调整小数位数
+            const decimalPlaces = measureType === 'temperature' ? 2 : 6;
+            document.getElementById('measure-result').innerHTML = 
+                `<p class="text-2xl font-bold">${value.toFixed(decimalPlaces)} ${fromUnitText}</p>
+                 <p class="text-gray-500 my-2">= ${result.toFixed(decimalPlaces)} ${toUnitText}</p>`;
+        });
+
+        // 页面滚动时导航栏效果
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 10) {
+                header.classList.add('py-2', 'shadow');
+                header.classList.remove('py-4');
+            } else {
+                header.classList.add('py-4');
+                header.classList.remove('py-2', 'shadow');
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动菜单（如果打开）
+                document.getElementById('mobileMenu').classList.add('hidden');
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    // 切换到对应的标签页
+                    tabButtons.forEach(btn => {
+                        if (btn.getAttribute('data-tab') === targetId.substring(1)) {
+                            btn.click();
+                        }
+                    });
+                    
+                    // 滚动到目标位置
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 页面加载完成后，如果默认显示货币兑换标签，则加载汇率
+        window.addEventListener('load', function() {
+            const activeTab = document.querySelector('.tab-active');
+            if (activeTab && activeTab.getAttribute('data-tab') === 'currency-converter') {
+                fetchExchangeRates();
+            }
+        });
+    </script>
+
+
+</body></html>
+    
